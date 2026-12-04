@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_tagline">وای‌فای و سیم‌کارت، همزمان</string>
+
+    <string name="section_networks">شبکه‌ها</string>
+    <string name="section_settings">تنظیمات پروکسی</string>
+    <string name="stat_traffic">ترافیک</string>
+    <string name="stat_speed">سرعت</string>
+    <string name="stat_active">فعال</string>
+    <string name="stat_total">کل</string>
+    <string name="net_connected">متصل</string>
+    <string name="net_disconnected">قطع</string>
+    <string name="net_wifi">وای‌فای</string>
+    <string name="net_cell">سیم‌کارت</string>
+
+    <string name="status_stopped">پروکسی متوقف است</string>
+    <string name="status_running">در حال اجرا · SOCKS5 %1$s</string>
+    <string name="btn_start">شروع پروکسی</string>
+    <string name="btn_stop">توقف پروکسی</string>
+    <string name="btn_copy">کپی آدرس</string>
+    <string name="btn_reset">بازگشت به پیش‌فرض</string>
+    <string name="label_host">آدرس گوش‌دادن</string>
+    <string name="label_port">پورت</string>
+    <string name="label_mode">حالت شبکه</string>
+    <string name="mode_both">هر دو شبکه (وای‌فای + سیم‌کارت)</string>
+    <string name="mode_wifi">فقط وای‌فای</string>
+    <string name="mode_cell">فقط اینترنت سیم‌کارت</string>
+    <string name="hint">در برنامه VPN خودتان، یک پروکسی SOCKS5 با همین آدرس و پورت بسازید و به‌عنوان پروکسی خروجی / زنجیره تنظیم کنید. دیتای موبایل و وای‌فای هر دو باید روشن باشند. فقط SOCKS5 روی TCP پشتیبانی می‌شود. اگر کلاینت شما آدرس دیگری لازم ندارد، 127.0.0.1 را نگه دارید؛ 0.0.0.0 اجازه می‌دهد دستگاه‌های دیگر شبکه هم از پروکسی استفاده کنند (بدون رمز).</string>
+    <string name="notif_text">پروکسی روی %1$s فعال است</string>
+    <string name="notif_stop">توقف</string>
+    <string name="channel_name">سرویس پروکسی</string>
+    <string name="err_port">پورت نامعتبر است (۱۰۲۴ تا ۶۵۵۳۵)</string>
+    <string name="err_host">آدرس نامعتبر است (مثال: 127.0.0.1)</string>
+    <string name="err_bind">پروکسی شروع نشد؛ ممکن است پورت در حال استفاده باشد</string>
+    <string name="copied">آدرس کپی شد</string>
+    <string name="telegram_label">Telegram:</string>
+    <string name="telegram_handle">@UCIRANIR</string>
+</resources>

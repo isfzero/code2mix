@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- نام برنامه: فقط اینجا تعریف شده تا در همه زبان‌ها یکسان باشد -->
+    <string name="app_name" translatable="false">UC MixNet</string>
+    <string name="app_tagline">Wi-Fi and SIM data, used together</string>
+
+    <string name="section_networks">Networks</string>
+    <string name="section_settings">Proxy settings</string>
+    <string name="stat_traffic">Traffic</string>
+    <string name="stat_speed">Speed</string>
+    <string name="stat_active">Active</string>
+    <string name="stat_total">Total</string>
+    <string name="net_connected">Connected</string>
+    <string name="net_disconnected">Disconnected</string>
+    <string name="net_wifi">Wi-Fi</string>
+    <string name="net_cell">SIM data</string>
+
+    <string name="status_stopped">Proxy stopped</string>
+    <string name="status_running">Running · SOCKS5 %1$s</string>
+    <string name="btn_start">Start proxy</string>
+    <string name="btn_stop">Stop proxy</string>
+    <string name="btn_copy">Copy address</string>
+    <string name="btn_reset">Reset to default</string>
+    <string name="label_host">Listen address</string>
+    <string name="label_port">Port</string>
+    <string name="label_mode">Network mode</string>
+    <string name="mode_both">Both networks (Wi-Fi + SIM)</string>
+    <string name="mode_wifi">Wi-Fi only</string>
+    <string name="mode_cell">SIM data only</string>
+    <string name="hint">In your VPN app, add a SOCKS5 proxy with the address and port above and use it as the outbound / chain proxy. Keep both mobile data and Wi-Fi turned on. Only SOCKS5 over TCP is supported. Keep 127.0.0.1 unless your client needs another address; 0.0.0.0 lets other devices on your network use the proxy (no password).</string>
+    <string name="notif_text">Proxy running on %1$s</string>
+    <string name="notif_stop">Stop</string>
+    <string name="channel_name">Proxy service</string>
+    <string name="err_port">Invalid port (1024–65535)</string>
+    <string name="err_host">Invalid address (example: 127.0.0.1)</string>
+    <string name="err_bind">Cannot start the proxy: the port may be in use</string>
+    <string name="copied">Address copied</string>
+    <string name="telegram_label">Telegram:</string>
+    <string name="telegram_handle">@UCIRANIR</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  آیکون UC MixNet — دو جریان (وای‌فای و سیم‌کارت) که به یک مسیر تبدیل می‌شوند.
+  بوم ۱۰۸dp است و همه اجزا بین ۲۴ تا ۸۴ قرار دارند (داخل ناحیه امن ۲۱ تا ۸۷)،
+  بنابراین در هر شکل ماسک (دایره، مربع گرد، قطره‌ای...) بریده یا زوم نمی‌شود.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- جریان بالا (آبی) -->
+    <path
+        android:pathData="M30,40 C42,40 44,54 56,54"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <!-- جریان پایین (نارنجی) -->
+    <path
+        android:pathData="M30,68 C42,68 44,54 56,54"
+        android:strokeColor="#FB923C"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <!-- مسیر ترکیبی (سفید) -->
+    <path
+        android:pathData="M56,54 L76,54"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <!-- نوک فلش -->
+    <path
+        android:pathData="M69,46 L78,54 L69,62"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

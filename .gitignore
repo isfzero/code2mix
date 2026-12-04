@@ -1,0 +1,13 @@
+# فایل‌های ساخت و موقت (پوشه keystore عمداً ignore نشده است)
+build/
+.gradle/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+
+# هرگز کلید متن ساده کامیت نشود؛ فقط نسخه رمزنگاری‌شده (keystore/uc-mixnet.enc) مجاز است
+keystore/*.jks
+keystore/*.p12
+keystore/signing.properties
