@@ -1,0 +1,183 @@
+# ساخت خودکار UC MixNet (مناسب مخزن عمومی)
+# با هر push روی شاخه اصلی (یا اجرای دستی) این مراحل انجام می‌شود:
+#  1) اگر فایل زیپ در ریشه مخزن باشد، باز می‌شود و فایل‌ها جایگزین می‌شوند
+#  2) keystore بار اول ساخته و «رمزنگاری‌شده» داخل مخزن ذخیره می‌شود
+#     (رمز آن در Secret با نام KEYSTORE_PASSPHRASE است و در مخزن نیست)
+#  3) یک APK یونیورسال ساخته می‌شود (روی همه گوشی‌ها نصب می‌شود)
+#  4) APK در بخش Releases منتشر می‌شود
+name: Build UC MixNet
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# جلوگیری از اجرای همزمان (چون keystore و کامیت‌ها نباید با هم تداخل کنند)
+concurrency:
+  group: uc-mixnet-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: دریافت مخزن
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: نصب جاوا ۱۷
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: باز کردن زیپ‌ها و جایگزینی فایل‌ها
+        run: |
+          set -euo pipefail
+          mapfile -t ZIPS < <(find . -maxdepth 1 -type f -name '*.zip' -printf '%f\n' | sort -V)
+          if [ ${#ZIPS[@]} -eq 0 ]; then
+            echo "زیپی در ریشه مخزن پیدا نشد؛ همان کد فعلی ساخته می‌شود."
+            exit 0
+          fi
+          for Z in "${ZIPS[@]}"; do
+            echo ">> در حال باز کردن: $Z"
+            TMP="$(mktemp -d)"
+            unzip -q -o "$Z" -d "$TMP"
+            rm -rf "$TMP/__MACOSX"
+            SRC="$TMP"
+            # اگر همه چیز داخل یک پوشه بود، محتوای همان پوشه را برمی‌داریم
+            COUNT="$(find "$TMP" -mindepth 1 -maxdepth 1 | wc -l)"
+            if [ "$COUNT" -eq 1 ] && [ -d "$(find "$TMP" -mindepth 1 -maxdepth 1)" ]; then
+              SRC="$(find "$TMP" -mindepth 1 -maxdepth 1)"
+            fi
+            # نکته: پوشه workflows و keystore عمداً دست‌نخورده می‌مانند
+            # (گیت‌هاب اجازه تغییر workflow توسط خودش را نمی‌دهد و keystore نباید عوض شود)
+            rsync -a \
+              --exclude='/.github/workflows/' \
+              --exclude='/keystore/' \
+              --exclude='/.git/' \
+              --exclude='*.zip' \
+              "$SRC"/ ./
+            rm -f "$Z"
+            rm -rf "$TMP"
+          done
+
+      - name: آماده‌سازی keystore (رمزنگاری‌شده)
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+
+          # --- محافظ: اگر نسخه قدیمی (کلید متن ساده) در مخزن باشد، ادامه نمی‌دهیم ---
+          if [ -f keystore/signing.properties ] || [ -f keystore/uc-mixnet.jks ]; then
+            echo "::error::کلید متن ساده در مخزن پیدا شد. چون مخزن عمومی است، این کلید لو رفته محسوب می‌شود. پوشه keystore را کامل پاک کنید (و بهتر است مخزن تازه بسازید) تا کلید رمزنگاری‌شده جدید ساخته شود."
+            exit 1
+          fi
+
+          # --- محافظ: رمز باید تنظیم شده و به اندازه کافی طولانی باشد ---
+          if [ -z "${KS_PASS:-}" ]; then
+            echo "::error::Secret با نام KEYSTORE_PASSPHRASE تنظیم نشده است. در Settings ← Secrets and variables ← Actions آن را بسازید (حداقل ۲۰ کاراکتر)."
+            exit 1
+          fi
+          if [ "${#KS_PASS}" -lt 20 ]; then
+            echo "::error::KEYSTORE_PASSPHRASE باید حداقل ۲۰ کاراکتر باشد (چون فایل رمزنگاری‌شده در مخزن عمومی است)."
+            exit 1
+          fi
+
+          WORK="$RUNNER_TEMP/ks"
+          rm -rf "$WORK"
+          mkdir -p "$WORK"
+
+          if [ -f keystore/uc-mixnet.enc ]; then
+            echo "keystore رمزنگاری‌شده پیدا شد؛ در حال رمزگشایی..."
+            if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \
+                 -in keystore/uc-mixnet.enc -pass env:KS_PASS | tar -xzf - -C "$WORK"; then
+              echo "::error::رمزگشایی ناموفق بود. KEYSTORE_PASSPHRASE با رمز اولیه یکی نیست. (کلید جدید ساخته نمی‌شود تا نصب به‌روزرسانی‌ها خراب نشود.)"
+              exit 1
+            fi
+          else
+            echo "keystore وجود ندارد؛ در حال ساخت کلید جدید..."
+            INNER="$(openssl rand -hex 16)"
+            keytool -genkeypair -noprompt \
+              -keystore "$WORK/uc-mixnet.jks" \
+              -storetype PKCS12 \
+              -storepass "$INNER" \
+              -keypass "$INNER" \
+              -alias ucmixnet \
+              -keyalg RSA -keysize 2048 -validity 36500 \
+              -dname "CN=UC MixNet, OU=UC, O=UC, C=IR"
+            printf 'storeFile=uc-mixnet.jks\nstorePassword=%s\nkeyAlias=ucmixnet\nkeyPassword=%s\n' \
+              "$INNER" "$INNER" > "$WORK/signing.properties"
+            mkdir -p keystore
+            tar -czf - -C "$WORK" uc-mixnet.jks signing.properties \
+              | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \
+                  -out keystore/uc-mixnet.enc -pass env:KS_PASS
+          fi
+
+          test -f "$WORK/uc-mixnet.jks"
+          test -f "$WORK/signing.properties"
+          # مسیر فایل امضا برای مرحله ساخت (در مخزن ذخیره نمی‌شود)
+          echo "UC_SIGNING_PROPS=$WORK/signing.properties" >> "$GITHUB_ENV"
+
+      - name: ذخیره تغییرات در مخزن
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if [ -f keystore/uc-mixnet.enc ]; then git add -f keystore/uc-mixnet.enc; fi
+          if git diff --cached --quiet; then
+            echo "تغییری برای ذخیره نیست."
+          else
+            git commit -m "chore: به‌روزرسانی خودکار فایل‌ها"
+            git push origin HEAD:"${GITHUB_REF_NAME}"
+          fi
+
+      - name: آماده‌سازی Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
+
+      - name: نصب Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: ساخت APK یونیورسال
+        run: |
+          gradle --no-daemon assembleRelease \
+            -PucVersionCode=${{ github.run_number }} \
+            -PucVersionName=1.0.${{ github.run_number }} \
+            -PucSigningProps="$UC_SIGNING_PROPS"
+
+      - name: بررسی امضا و جمع‌آوری APK
+        run: |
+          set -euo pipefail
+          V="1.0.${{ github.run_number }}"
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk "dist/UC-MixNet-v${V}.apk"
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs "dist/UC-MixNet-v${V}.apk" | head -n 3
+          ls -la dist
+
+      - name: انتشار در Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.${{ github.run_number }}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.apk --clobber
+          else
+            gh release create "$TAG" dist/*.apk \
+              --target "$(git rev-parse HEAD)" \
+              --title "UC MixNet ${TAG}" \
+              --notes "نسخه ${TAG} — یک فایل APK یونیورسال برای همه گوشی‌ها (arm64-v8a و armeabi-v7a). همه نسخه‌ها با یک کلید امضا شده‌اند و روی نسخه قبلی نصب می‌شوند."
+          fi
